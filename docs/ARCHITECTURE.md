@@ -156,6 +156,7 @@ Portfolio/
 │   │   ├── layout/
 │   │   │   ├── Container.tsx
 │   │   │   ├── DesktopNavigation.tsx
+│   │   │   ├── Footer.tsx
 │   │   │   ├── MobileNavigationDrawer.tsx
 │   │   │   ├── Navbar.tsx
 │   │   │   └── NavbarBrand.tsx
@@ -166,7 +167,8 @@ Portfolio/
 │   │   └── ThemeContext.tsx
 │   ├── data/
 │   │   ├── navigation.ts
-│   │   └── projects.ts
+│   │   ├── projects.ts
+│   │   └── site.ts
 │   ├── hooks/
 │   │   └── useActiveSection.ts
 │   ├── routes/
@@ -184,6 +186,7 @@ Portfolio/
 │   │   └── tokens.css
 │   ├── types/
 │   │   ├── navigation.ts
+│   │   ├── site.ts
 │   │   └── theme.ts
 │   ├── utils/
 │   │   └── theme.ts
@@ -560,6 +563,36 @@ when the drawer closes. Framer Motion provides the restrained panel transition,
 which honors reduced-motion preferences. The theme selector reuses the
 existing theme context; it does not persist separate state. The Resume control
 is intentionally non-navigating until an owner-approved PDF is published.
+
+## 17.3. Public contact metadata
+
+`src/data/site.ts` defines typed public contact destinations for GitHub,
+LinkedIn, and professional email, along with the current workshop version
+indicator. The shared `Footer` reads these values and renders external profiles
+in new tabs with `noopener noreferrer`; the email link uses `mailto:`. It also
+derives its directory from the existing primary-navigation records. Future
+Collaboration and Contact content should reuse `SITE_METADATA.contact` rather
+than duplicating destination strings.
+
+## 17.4. Footer and breadcrumbs
+
+The shared footer uses the Controlled Fluid `Container`, semantic regions, and
+the established Blueprint Blue tokens. Its back-to-top control performs an
+in-place scroll and moves focus to the existing main-content target without
+changing the route. `Breadcrumbs` is shared by known dedicated routes only;
+project-detail labels are resolved through the existing project registry, so
+unknown routes do not receive fabricated paths.
+
+## 17.5. Homepage Hero and Engineering Nexus
+
+`SITE_METADATA.hero` holds the homepage copy, anchor actions, supporting
+metadata, and ordered Engineering Nexus nodes. The Hero keeps its `home`
+section anchor while using the shared Controlled Fluid container and semantic
+tokens for its responsive layout. `EngineeringNexus` is an isolated interactive
+component: buttons support hover/focus previews, click/tap selection, repeated
+activation and Escape clearing, and an `aria-live` description region. Its
+visual connections are local SVG/CSS only; it makes no navigation or network
+request.
 
 ## 18. State management
 

@@ -7,6 +7,7 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
+import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import "@/styles/globals.css";
@@ -25,12 +26,15 @@ export function Layout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <ThemeProvider>
-          <a className="skip-link" href="#main-content">
-            Skip to main content
-          </a>
-          <Navbar />
-          <div id="main-content" tabIndex={-1}>
-            {children}
+          <div className="site-shell">
+            <a className="skip-link" href="#main-content">
+              Skip to main content
+            </a>
+            <Navbar />
+            <div id="main-content" className="site-main-region" tabIndex={-1}>
+              {children}
+            </div>
+            <Footer />
           </div>
         </ThemeProvider>
         <ScrollRestoration />

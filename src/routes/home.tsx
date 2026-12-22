@@ -1,4 +1,6 @@
+import { EngineeringNexus } from "@/components/home/EngineeringNexus";
 import { Container } from "@/components/layout/Container";
+import { SITE_METADATA } from "@/data/site";
 
 export function meta() {
   return [{ title: "The Open Workshop" }];
@@ -7,17 +9,32 @@ export function meta() {
 export default function Home() {
   return (
     <main className="text-foreground">
-      <Container className="py-12">
-        <h1 className="type-hero font-bold text-foreground">The Open Workshop</h1>
-        <p className="mt-4 type-body text-secondary-foreground">Foundation initialized.</p>
-        <p className="mt-2 type-metadata font-mono text-secondary-foreground">
-          React · TypeScript · Vite
-        </p>
+      <section id="home" tabIndex={-1} className="hero-section">
+        <Container className="hero-layout">
+          <div className="hero-copy">
+            <p className="hero-greeting">{SITE_METADATA.hero.greeting}</p>
+            <h1 className="hero-name">{SITE_METADATA.hero.name}</h1>
+            <p className="hero-headline">{SITE_METADATA.hero.headline}</p>
+            <p className="hero-introduction">{SITE_METADATA.hero.introduction}</p>
+            <div className="hero-actions" aria-label="Hero actions">
+              {SITE_METADATA.hero.actions.map((action) => (
+                <a key={action.href} className={`hero-action hero-action--${action.variant}`} href={action.href}>
+                  {action.label}
+                  <span aria-hidden="true">{action.variant === "text" ? "↓" : "→"}</span>
+                </a>
+              ))}
+            </div>
+            <ul className="hero-metadata" aria-label="Current status">
+              {SITE_METADATA.hero.metadata.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <EngineeringNexus nodes={SITE_METADATA.hero.nexus} />
+        </Container>
+      </section>
 
-        <section id="home" tabIndex={-1} className="mt-12 border-t border-border pt-8">
-          <h2 className="type-section font-bold">Home / Hero</h2>
-          <p className="mt-2 text-secondary-foreground">Homepage hero placeholder.</p>
-        </section>
+      <Container className="py-12">
         <section id="about" tabIndex={-1} className="mt-12 border-t border-border pt-8">
           <h2 className="type-section font-bold">About</h2>
           <p className="mt-2 text-secondary-foreground">About placeholder.</p>

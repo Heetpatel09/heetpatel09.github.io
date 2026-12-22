@@ -2,7 +2,7 @@
 
 Personal engineering portfolio for Heet Patel.
 
-The project is an in-progress, static-first portfolio application built with React, TypeScript, Vite, React Router Framework Mode, and Tailwind CSS. The current implementation includes a shared responsive navbar, section-first homepage navigation, a persistent Light/Dark/System theme, self-hosted typography, build-time pre-rendering, and static 404 output. Homepage content remains placeholder content; the Resume action is unavailable until an approved PDF is supplied.
+The project is an in-progress, static-first portfolio application built with React, TypeScript, Vite, React Router Framework Mode, and Tailwind CSS. The current implementation includes a shared responsive navbar and footer, section-first homepage navigation, an interactive Engineering Nexus hero, a persistent Light/Dark/System theme, self-hosted typography, build-time pre-rendering, and static 404 output. Remaining homepage sections are placeholder content; the Resume action is unavailable until an approved PDF is supplied.
 
 ## Current status
 
@@ -11,6 +11,9 @@ The project is an in-progress, static-first portfolio application built with Rea
 - Known routes are pre-rendered at build time.
 - Light, Dark, and System appearance preferences are shared across routes and persisted locally.
 - The shared navbar provides route-aware active states, a responsive accessible navigation drawer, and theme selection.
+- The homepage Hero uses typed site metadata and includes a keyboard-accessible Engineering Nexus; its six engineering disciplines support transient previews and persistent selections without route changes.
+- The shared workshop footer provides the owner-approved GitHub, LinkedIn, and email links from typed site metadata, a responsive directory, version indicator, and back-to-top action.
+- Dedicated routes use reusable, registry-backed breadcrumbs; project-detail labels come from the project registry.
 - Framer Motion powers the drawer transition; React Icons provides Lucide interface icons.
 - DM Sans and JetBrains Mono are bundled locally with their upstream font licenses.
 - The application has no runtime application backend.
