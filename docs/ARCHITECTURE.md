@@ -38,7 +38,6 @@ The following technologies or features may be adopted later. They are not curren
 - Framer Motion
 - React Icons
 - Markdown content processing
-- React theme provider and theme switcher
 - Portfolio-specific UI components and feature implementations
 - GitHub Actions deployment automation
 
@@ -152,6 +151,15 @@ Portfolio/
 ├── public/
 │   └── 404.html
 ├── src/
+│   ├── assets/
+│   │   └── fonts/
+│   │       ├── dm-sans/
+│   │       └── jetbrains-mono/
+│   ├── components/
+│   │   └── layout/
+│   │       └── Container.tsx
+│   ├── contexts/
+│   │   └── ThemeContext.tsx
 │   ├── data/
 │   │   └── projects.ts
 │   ├── routes/
@@ -167,6 +175,10 @@ Portfolio/
 │   ├── styles/
 │   │   ├── globals.css
 │   │   └── tokens.css
+│   ├── types/
+│   │   └── theme.ts
+│   ├── utils/
+│   │   └── theme.ts
 │   ├── root.tsx
 │   └── routes.ts
 ├── docs/
@@ -456,7 +468,20 @@ ESLint and Prettier remain independent. `eslint-plugin-prettier`,
 
 ### `src/assets/`
 
-Contains imported fonts, images, illustrations, project screenshots, and technical diagrams. Add meaningful domain-specific subdivisions when justified.
+Contains imported fonts, images, illustrations, project screenshots, and
+technical diagrams. DM Sans and JetBrains Mono are self-hosted as Latin and
+Latin Extended WOFF2 subsets. The files came from the official Google Fonts
+webfont distributions (DM Sans revision v17 and JetBrains Mono revision v24);
+their upstream source repositories are
+[DM Sans](https://github.com/google/fonts/tree/main/ofl/dmsans) and
+[JetBrains Mono](https://github.com/google/fonts/tree/main/ofl/jetbrainsmono).
+Each font's `OFL.txt` is preserved beside its files. The four WOFF2 subsets
+total 110,760 bytes: DM Sans is 36,932 bytes (Latin) and 18,228 bytes (Latin
+Extended), with variable weights 100–1000; JetBrains Mono is 40,404 bytes
+(Latin) and 15,196 bytes (Latin Extended), with variable weights 100–800.
+Only normal-style subsets are included; other scripts and italic text use
+fallback fonts. These font files retain their SIL Open Font License and are
+not covered by the repository's MIT software license.
 
 ### `public/`
 
@@ -474,11 +499,67 @@ Assets and content must respect licensing, attribution, privacy, and permissions
 
 Markdown processing infrastructure, real content, and asset downloads are not yet implemented.
 
+## 17.1. Theme, typography, and layout foundation
+
+The light and dark Blueprint Blue palettes are defined as semantic CSS
+variables in `src/styles/tokens.css`; component styles should use those tokens
+instead of embedding theme colors. The root `data-theme` attribute describes
+the resolved appearance, and CSS `color-scheme` follows it. When JavaScript
+does not set the attribute, CSS uses the operating-system preference. Tailwind
+CSS v4 `dark:` utilities follow the same explicit-theme-first behavior.
+
+The font roles are DM Sans for general interface and reading text, and
+JetBrains Mono for technical metadata and code. Typography tokens in
+`src/styles/tokens.css` provide Compact, Balanced, and Expressive scales:
+
+- Hero: 32px compact, fluid 32–48px balanced, fluid 40–64px expressive
+- Section heading: 24px compact, fluid 24–32px balanced, 40px expressive
+- Subheading: 18px compact, fluid 18–22px balanced, 26px expressive
+- Body: 14px compact, 16px balanced, 17px expressive
+- Metadata: 12px compact, 13px balanced, 14px expressive
+
+Balanced body text is the 16px (`1rem`) default with 1.6 line height. Headings
+and reading content should retain semantic HTML hierarchy. The reusable
+`Container` applies fluid full-width layout with no global maximum width.
+Responsive horizontal gutters are 16px by default, 24px from 40rem, 32px from
+64rem, 48px from 80rem, and 64px from 120rem. Long-form reading can use the
+separate 72ch `reading-width` utility. Spacing follows the 4px base scale
+(4, 8, 12, 16, 24, 32, 48, 64, and 96px); surface and control radii use
+separate small, medium, large, sharp, and full tokens.
+
 ## 18. State management
 
-The current foundation uses contextual React mechanisms and framework route state where appropriate. No external state-management library is installed.
+### Implemented
 
-Global themes, feature state, and persistent user preferences should be introduced only when a real shared-state requirement exists. Feature-specific state should remain within its feature.
+- Native React state (`useState`) owns local, transient interactions.
+- `ThemeProvider` in `src/contexts/ThemeContext.tsx` shares the theme preference
+  across the application. Its public `useTheme` hook exposes the preference,
+  resolved appearance, and setter; using the hook outside the provider throws.
+- The preference is one of `light`, `dark`, or `system`. The resolved theme is
+  derived separately as `light` or `dark`, so the operating-system appearance
+  does not overwrite the user's System preference.
+- `localStorage` key `the-open-workshop:theme` persists only a validated
+  preference. Storage failures are reported and do not prevent current-session
+  switching.
+- `matchMedia("(prefers-color-scheme: dark)")` synchronizes System mode with
+  operating-system changes. The browser `storage` event synchronizes
+  preferences across tabs.
+- The document root's `data-theme` attribute represents the resolved theme.
+  An early, deterministic document-head script reads the preference and system
+  appearance before hydration where possible. Its output is independent of
+  rendered route markup; only the intentionally pre-hydrated root attribute
+  uses `suppressHydrationWarning`. Static pre-rendering remains enabled. CSS
+  tokens and the Tailwind `dark:` variant also provide a no-attribute system
+  fallback when JavaScript is unavailable.
+- React Router owns route and navigation state. Shareable filters should use
+  URL search parameters rather than hidden persistent client state.
+
+### Future guidance
+
+- Keep feature-specific state local to its owning feature.
+- Use `useReducer` when a local interaction has sufficiently complex,
+  coordinated transitions; do not introduce it preemptively.
+- No external state-management library is installed or initially planned.
 
 ## 19. Testing and code quality
 
@@ -531,9 +612,23 @@ The static production output is `build/client`. GitHub Pages routing behavior, d
 
 ### TD-001: Tailwind dark variant synchronization
 
-Semantic theme variables follow system dark mode when no explicit `data-theme` attribute exists. The custom Tailwind `dark:` variant does not follow that system preference. Resolution is deferred to Phase 5.
+Status: Resolved during Task 007 and verified in the browser.
 
-Do not introduce new dependencies on `dark:` utilities while this remains unresolved.
+The Tailwind CSS v4 `dark:` custom variant follows an explicit
+`data-theme="dark"` attribute and falls back to system dark mode only when the
+root has no `data-theme` attribute. Explicit light mode therefore overrides a
+dark system preference, and explicit dark mode overrides a light system
+preference. This matches the semantic token behavior.
+
+### DOC-002: State-management documentation refinement
+
+Status: Resolved during Task 007.
+
+The implemented context, preference and resolved-theme distinction,
+localStorage persistence, system synchronization, cross-tab behavior,
+pre-rendering and hydration strategy are documented above. Router state,
+URL-based shareable state, and conditional future `useReducer` adoption are
+distinguished as framework behavior or future guidance.
 
 ### TD-002: ESLint version compatibility
 
@@ -581,8 +676,6 @@ issues arise.
 
 ### Other pending work
 
-- Actual font asset integration
-- Theme provider and theme switcher
 - Sticky navigation offsets and scrollspy
 - Dynamic project metadata
 - Comprehensive keyboard and reduced-motion testing

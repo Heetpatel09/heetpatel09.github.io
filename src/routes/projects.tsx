@@ -8,7 +8,7 @@ export function meta() {
 export default function Projects() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-4xl font-bold text-foreground">Projects</h1>
+      <h1 className="type-hero font-bold text-foreground">Projects</h1>
       <p className="mt-4 text-secondary-foreground">Projects directory placeholder.</p>
       <ul className="mt-6 space-y-3">
         {projects.map((project) => (

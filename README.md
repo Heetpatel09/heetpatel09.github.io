@@ -2,13 +2,15 @@
 
 Personal engineering portfolio for Heet Patel.
 
-The project is an in-progress, static-first portfolio application built with React, TypeScript, Vite, React Router Framework Mode, and Tailwind CSS. The current implementation includes a temporary verification homepage, semantic theme tokens, a route hierarchy, build-time pre-rendering, and static 404 output.
+The project is an in-progress, static-first portfolio application built with React, TypeScript, Vite, React Router Framework Mode, and Tailwind CSS. The current implementation includes a temporary verification homepage, a persistent Light/Dark/System theme, self-hosted typography, a route hierarchy, build-time pre-rendering, and static 404 output.
 
 ## Current status
 
 - Runtime SSR is disabled.
 - Navigation is browser-history-based.
 - Known routes are pre-rendered at build time.
+- Light, Dark, and System appearance preferences are shared across routes and persisted locally.
+- DM Sans and JetBrains Mono are bundled locally with their upstream font licenses.
 - The application has no runtime application backend.
 - GitHub Pages is the intended deployment platform.
 - GitHub Pages deployment and deployed routing verification have not been completed.

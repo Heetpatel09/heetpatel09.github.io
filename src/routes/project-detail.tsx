@@ -12,7 +12,7 @@ export default function ProjectDetail() {
   if (project === undefined) {
     return (
       <main className="mx-auto max-w-3xl px-6 py-12">
-        <h1 className="text-4xl font-bold text-foreground">Project not found</h1>
+        <h1 className="type-hero font-bold text-foreground">Project not found</h1>
         <p className="mt-4 text-secondary-foreground">
           This project slug is not in the local project registry.
         </p>
@@ -27,7 +27,7 @@ export default function ProjectDetail() {
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-4xl font-bold text-foreground">{project.title}</h1>
+      <h1 className="type-hero font-bold text-foreground">{project.title}</h1>
       <p className="mt-4 text-secondary-foreground">Project detail placeholder.</p>
       <nav className="mt-6" aria-label="Project detail navigation">
         <Link className="text-accent underline" to="/projects">
