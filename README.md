@@ -37,10 +37,6 @@ Node.js compatibility for React Router and Vite may require a supported current 
 
 ## Installation
 
-```sh
-npm install
-```
-
 For a reproducible installation from `package-lock.json`, use:
 
 ```sh
@@ -103,10 +99,21 @@ npm run check
 
 The consolidated command runs framework route generation and TypeScript typechecking, ESLint, Prettier validation, and the production build.
 
+Run `npm run check` before integrating application changes or committing directly to `main`. Automated checks do not replace functional testing, accessibility verification, or architectural review.
+
 Optional VS Code extensions:
 
 - ESLint
 - Prettier - Code formatter
+
+## Repository workflow
+
+`main` is the stable production-oriented branch. Small documentation and
+low-risk formatting corrections may be made directly on `main`; substantial
+features, architectural changes, dependency upgrades, experiments, and
+significant bug fixes use short-lived branches. See
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for branch naming, commit, security,
+dependency, and release policies.
 
 ## Architecture
 

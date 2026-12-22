@@ -589,7 +589,134 @@ issues arise.
 - Repository naming and remote reconciliation in Phase 4.9
 - GitHub Pages deployment and deployed-routing verification
 
-## 22. Extending the architecture
+## 22. Repository governance
+
+### GitHub Flow
+
+`main` is the stable, production-oriented branch. Minor documentation changes
+and low-risk formatting corrections may be made directly on `main`.
+Substantial features, shared layout work, architectural changes, dependency
+upgrades, experiments, and significant bug fixes use dedicated short-lived
+branches. Use descriptive kebab-case names with these prefixes:
+
+- `feat/`
+- `fix/`
+- `refactor/`
+- `chore/`
+- `docs/`
+- `experiment/`
+- `test/`
+
+Verify implementation changes and obtain owner approval before integration.
+Remove completed branches when safe. Do not rewrite shared history. The
+Phase 4.9 repository-foundation commits are an explicitly approved, one-time
+exception to the normal direct-to-`main` policy.
+
+### Commit conventions
+
+Use `type(optional-scope): imperative description` with an approved type:
+`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`,
+`chore`, or `revert`. Write English subjects with lowercase descriptions, an
+imperative verb, and no trailing period. Keep subjects to 72 characters or
+fewer where practical. Scopes are optional and should be meaningful.
+
+Commit by logical implementation responsibility. Add explanatory bodies for
+substantial changes, include phase or technical-debt references when useful,
+and document breaking changes. Do not use emojis in commit messages or rewrite
+existing commit history. These conventions are manually enforced; no Git-hook
+tooling is required.
+
+### Verification
+
+`npm run check` is the authoritative automated quality gate. Run it before
+integrating application changes or committing directly to `main`. It covers
+framework type generation and TypeScript checking, ESLint, Prettier validation,
+and the production build. Automated checks do not replace functional testing,
+accessibility verification, or architectural review.
+
+### Security and privacy
+
+- Never commit private credentials, real secrets, or environment files.
+- Environment examples use placeholders, never real secrets.
+- Public professional contact information requires owner approval.
+- Keep sensitive personal documents private. Review resumes and certificates
+  before publication.
+- Team photographs and collaborative materials require appropriate permissions.
+- Inspect project screenshots and datasets for sensitive information.
+- Files in `public/` may be directly accessible after deployment.
+- Client-bundled data is public, not private. Values exposed to client code,
+  including `VITE_`-prefixed values, can appear in the production bundle.
+- Private API credentials require an appropriate server-side mechanism.
+- Investigate credential exposure and revoke or rotate affected credentials
+  where appropriate. History rewriting requires explicit owner approval.
+
+### Dependency hygiene
+
+Use `npm ci` for reproducible installs and `npm install` for intentional
+dependency changes. Commit `package.json` and `package-lock.json` together.
+Check compatibility and security advisories before upgrades; avoid forced
+dependency resolution and do not blindly approve installation scripts.
+Dependency-update pull requests require verification and owner approval.
+
+### Editor configuration
+
+Share VS Code recommendations, settings, or tasks only when they serve a genuine
+collaborative purpose. Keep personal editor settings excluded. Do not impose
+mandatory editor settings as part of the repository foundation.
+
+### Asset management
+
+Prefer optimized WebP or PNG screenshots; optimized WebP or AVIF photographs;
+SVG icons and diagrams where appropriate; licensed WOFF2 fonts; optimized PDF
+resumes; and carefully optimized or externally hosted videos. Use representative
+dataset samples rather than unnecessary large datasets, and consider external
+hosting for large model files when justified. Do not introduce Git LFS
+initially. Preserve licensing, attribution, privacy, and permission
+requirements for every asset.
+
+### Releases and milestones
+
+Reserve the annotated `foundation-v1` tag for successful completion and owner
+approval of Phase 4.10. Engineering milestone tags are optional. Use `v0.x.x`
+for pre-release versions when appropriate; the proposed first approved public
+product release is `v1.0.0`. Product releases and engineering milestones are
+distinct. GitHub Pages deployment remains deferred to Phase 11.
+
+## 23. Hybrid licensing and contributions
+
+The root `LICENSE` grants the MIT License only for original portfolio software
+code that Heet Patel has authority to license. Covered code may include original
+components, reusable logic, hooks, utilities, layout implementation, styling
+implementation, and build or configuration code. This does not make every file
+under `src/` MIT-licensed.
+
+Personal biography, professional history, resume content, personal photographs,
+portfolio branding and identity, original artwork and illustrations, project
+case studies and written content, certificates, academic documents, and other
+personal material are reserved unless separately licensed in writing.
+Original protected content carries the notice: “Copyright © 2026 Heet Patel.
+All rights reserved.”
+
+Mixed-content files are covered by the same distinction: the MIT grant may
+cover eligible software logic, but embedded personal text, branding, artwork,
+or other excluded material is not included. Do not use directory location alone
+to determine licensing scope.
+
+Third-party libraries, fonts, icons, and assets retain their applicable
+licenses and notices. Collaborative or team project material remains subject
+to actual ownership and permissions; do not relicense it without authority.
+External contributions require appropriate rights to incorporate. Review
+provenance and rights for AI-assisted material, and obtain publication or reuse
+permission for university or employer material where applicable. Attribution
+does not establish ownership. No trademark registration or other unestablished
+legal right is claimed.
+
+The repository welcomes bug reports, constructive feedback, feature
+suggestions, software-improvement pull requests, and reuse of code under its
+applicable license. The owner retains control over contribution acceptance and
+merging. No contributor agreement is introduced.
+
+## 24. Extending the architecture
 
 - Add files to existing directories only when they have immediate responsibilities.
 - Add route modules through `src/routes.ts`.
