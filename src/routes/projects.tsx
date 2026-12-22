@@ -20,7 +20,9 @@ export default function Projects() {
         ))}
       </ul>
       <nav className="mt-6" aria-label="Projects navigation">
-        <Link className="text-accent underline" to="/#projects">Back to Featured Projects on homepage</Link>
+        <Link className="text-accent underline" to="/#projects">
+          Back to Featured Projects on homepage
+        </Link>
       </nav>
     </main>
   );

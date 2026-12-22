@@ -10,7 +10,9 @@ export default function Skills() {
       <h1 className="text-4xl font-bold text-foreground">Technical Skills</h1>
       <p className="mt-4 text-secondary-foreground">Technical skills module placeholder.</p>
       <nav className="mt-6" aria-label="Skills navigation">
-        <Link className="text-accent underline" to="/#skills">Back to Technical Skills on homepage</Link>
+        <Link className="text-accent underline" to="/#skills">
+          Back to Technical Skills on homepage
+        </Link>
       </nav>
     </main>
   );

@@ -10,7 +10,9 @@ export default function About() {
       <h1 className="text-4xl font-bold text-foreground">About</h1>
       <p className="mt-4 text-secondary-foreground">About module placeholder.</p>
       <nav className="mt-6" aria-label="About navigation">
-        <Link className="text-accent underline" to="/#about">Back to About on homepage</Link>
+        <Link className="text-accent underline" to="/#about">
+          Back to About on homepage
+        </Link>
       </nav>
     </main>
   );

@@ -22,6 +22,9 @@ The project is an in-progress, static-first portfolio application built with Rea
 - TypeScript 6.0.3
 - Tailwind CSS 4.3.5
 - npm 11.21.3
+- ESLint 9.39.5
+- typescript-eslint 8.77.0
+- Prettier 3.10.3
 
 ## Prerequisites
 
@@ -38,6 +41,14 @@ Node.js compatibility for React Router and Vite may require a supported current 
 npm install
 ```
 
+For a reproducible installation from `package-lock.json`, use:
+
+```sh
+npm ci
+```
+
+`npm ci` installs the lockfile exactly and does not add or update dependencies. Use `npm install` when intentionally adding or updating dependencies.
+
 ## Available npm commands
 
 ```sh
@@ -45,6 +56,11 @@ npm run dev
 npm run typecheck
 npm run build
 npm run preview
+npm run lint
+npm run lint:fix
+npm run format
+npm run format:check
+npm run check
 ```
 
 ### Development
@@ -78,6 +94,19 @@ npm run preview
 ```
 
 This previews the generated static production output. It does not run a runtime application backend.
+
+### Quality checks
+
+```sh
+npm run check
+```
+
+The consolidated command runs framework route generation and TypeScript typechecking, ESLint, Prettier validation, and the production build.
+
+Optional VS Code extensions:
+
+- ESLint
+- Prettier - Code formatter
 
 ## Architecture
 

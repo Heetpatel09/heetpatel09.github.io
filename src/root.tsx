@@ -53,12 +53,8 @@ export function ErrorBoundary({ error }: { error: unknown }) {
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-4xl font-bold text-foreground">
-        Application error
-      </h1>
-      <p className="mt-4 text-secondary-foreground">
-        The page could not be loaded.
-      </p>
+      <h1 className="text-4xl font-bold text-foreground">Application error</h1>
+      <p className="mt-4 text-secondary-foreground">The page could not be loaded.</p>
       <a className="mt-6 inline-block text-accent underline" href="/">
         Return to The Open Workshop
       </a>

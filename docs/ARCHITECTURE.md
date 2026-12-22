@@ -20,8 +20,16 @@ The following technologies are currently installed and configured:
 - Tailwind CSS 4.3.5
 - `@tailwindcss/vite` 4.3.5
 - npm with `package-lock.json`
+- ESLint 9.39.5
+- `@eslint/js` 9.39.5
+- typescript-eslint 8.77.0
+- `eslint-plugin-react` 7.37.5
+- `eslint-plugin-react-hooks` 7.1.1
+- `globals` 17.15.1
+- Prettier 3.10.3
+- `eslint-config-prettier` 10.2.0
 
-No Tailwind PostCSS configuration or standalone Vite SPA entry point is used. No animation, icon, ESLint, Prettier, CMS, database, authentication, or testing package is currently installed.
+No Tailwind PostCSS configuration or standalone Vite SPA entry point is used. No animation, icon, CMS, database, authentication, or testing package is currently installed.
 
 ## 3. Planned additions
 
@@ -29,14 +37,22 @@ The following technologies or features may be adopted later. They are not curren
 
 - Framer Motion
 - React Icons
-- ESLint and TypeScript ESLint
-- Prettier
 - Markdown content processing
 - React theme provider and theme switcher
 - Portfolio-specific UI components and feature implementations
 - GitHub Actions deployment automation
 
 This distinction is intentional. Approved architecture documents the future, while this file also identifies what is implemented now.
+
+Approved future stack additions are distinguished from planned tooling:
+
+- Framer Motion and React Icons are approved future application dependencies,
+  but are not currently dependencies or implementation requirements.
+- Vitest, React Testing Library, Playwright, axe-core, Lighthouse tooling, and
+  GitHub Actions quality automation are planned tooling additions, not approved
+  runtime application dependencies.
+- Optional editor extensions and future conditional tooling do not alter the
+  runtime dependency policy.
 
 ## 4. Static-first architecture
 
@@ -65,17 +81,17 @@ Framework entry points must be preserved. Do not add a standalone `index.html` o
 
 ## 6. Current route hierarchy
 
-| Route | Module |
-|---|---|
-| `/` | `src/routes/home.tsx` |
-| `/about` | `src/routes/about.tsx` |
-| `/journey` | `src/routes/journey.tsx` |
-| `/projects` | `src/routes/projects.tsx` |
+| Route             | Module                          |
+| ----------------- | ------------------------------- |
+| `/`               | `src/routes/home.tsx`           |
+| `/about`          | `src/routes/about.tsx`          |
+| `/journey`        | `src/routes/journey.tsx`        |
+| `/projects`       | `src/routes/projects.tsx`       |
 | `/projects/:slug` | `src/routes/project-detail.tsx` |
-| `/skills` | `src/routes/skills.tsx` |
-| `/credentials` | `src/routes/credentials.tsx` |
-| `/explore` | `src/routes/explore.tsx` |
-| `*` | `src/routes/not-found.tsx` |
+| `/skills`         | `src/routes/skills.tsx`         |
+| `/credentials`    | `src/routes/credentials.tsx`    |
+| `/explore`        | `src/routes/explore.tsx`        |
+| `*`               | `src/routes/not-found.tsx`      |
 
 The catch-all route provides client-side not-found rendering. It does not independently control an HTTP response status on a static host.
 
@@ -129,6 +145,10 @@ A static host may serve `404.html` for unknown direct requests, subject to host 
 
 ```text
 Portfolio/
+├── README.md
+├── eslint.config.mjs
+├── .prettierrc.json
+├── .prettierignore
 ├── public/
 │   └── 404.html
 ├── src/
@@ -296,7 +316,39 @@ Modules may skip intermediate layers when appropriate.
 - Must not depend upward on pages or route modules.
 - Feature-specific hooks remain in their owning feature.
 
-No dependency-analysis package or automated boundary enforcement is configured.
+Lightweight automated boundary enforcement is configured through ESLint
+`no-restricted-imports` rules. This is specifier-based lint enforcement, not
+comprehensive dependency-graph analysis.
+
+### Enforced initial restrictions
+
+ESLint's built-in `no-restricted-imports` rule enforces initial boundary
+categories in `eslint.config.mjs`:
+
+- `src/components/ui/` and `src/components/shared/` cannot import features, pages,
+  `src/root.tsx`, or route implementations.
+- `src/components/layout/` cannot import pages, `src/root.tsx`, or route
+  implementations.
+- `src/features/` cannot import pages, `src/root.tsx`, or route implementations.
+- `src/pages/` cannot import `src/root.tsx` or route implementations.
+- `src/data/` cannot import presentation components, features, pages,
+  `src/root.tsx`, or route implementations.
+- `src/utils/` cannot import components, domain features, pages,
+  `src/root.tsx`, or route implementations.
+- `src/hooks/` and `src/contexts/` cannot import pages, `src/root.tsx`, or route
+  implementations. Imports from reusable UI and shared foundations remain
+  permitted.
+- `src/types/` cannot import runtime presentation components, features, pages,
+  `src/root.tsx`, or route implementations. The rule is conservative for
+  type-only imports because it does not distinguish their runtime meaning.
+
+These restrictions are file-scope conventions, not a complete dependency graph.
+Known limitations include relative-import bypasses, indirect dependencies,
+dynamic imports, circular dependencies, cross-feature private imports,
+relative-import shape variations, and type-only-import distinctions.
+
+Framework APIs are not prohibited globally. No dependency-analysis or
+architecture-analysis package is installed.
 
 ## 15. Naming conventions
 
@@ -346,6 +398,60 @@ Export conventions:
 - Barrels are allowed only for useful public interfaces.
 - Avoid indiscriminate wildcard re-exports and circular barrel dependencies.
 
+## 16.1. ESLint and Prettier tooling
+
+ESLint uses `eslint.config.mjs` with:
+
+- `@eslint/js` recommended JavaScript rules
+- typescript-eslint strict type-aware rules for `*.ts`, `*.tsx`, `*.mts`, and
+  `*.cts`
+- the installed `eslint-plugin-react` `flat.recommended` React and JSX preset,
+  followed by the modern `flat["jsx-runtime"]` override
+- `eslint-plugin-react-hooks` Rules of Hooks and exhaustive-dependency rules
+- Browser globals for application TypeScript and TSX source
+- Node globals for JavaScript configuration/build-time files and Node-oriented
+  TypeScript configuration files
+- `eslint-config-prettier` last in configuration order
+
+The React recommended preset supplies its own plugin and recommended rules,
+including duplicate JSX properties, missing JSX keys, and JSX correctness
+rules beyond the manually overridden policies. Modern JSX runtime overrides
+keep `react/prop-types`, `react/react-in-jsx-scope`, and runtime React import
+requirements from becoming mandatory for TypeScript components.
+
+React Compiler-oriented hooks rules are not adopted as mandatory policy.
+Rules of Hooks is an error and exhaustive hook dependencies are a warning.
+
+Browser globals are assigned only to `src/**/*.{ts,tsx}`. Node globals are
+assigned to JavaScript configuration files and Node-oriented TypeScript
+configuration files. Global declarations do not prevent browser API use and
+do not establish build-time runtime safety. Build-time compatibility remains
+verified by source review, TypeScript checking, production builds, and runtime
+verification.
+
+Type-aware TypeScript parsing covers `*.ts`, `*.tsx`, `*.mts`, and `*.cts`
+only when the parser project service can resolve them. `.mts` and `.cts` files
+must belong to a supported TypeScript project configuration.
+
+Type-aware linting uses typescript-eslint's `projectService` mechanism with
+`tsconfigRootDir: import.meta.dirname`. Framework-generated
+`.react-router/types` remain available through `tsconfig.json`.
+The strictTypeChecked typescript-eslint preset is explicitly approved and
+retained. It is not replaced by recommendedTypeChecked.
+
+Error-level policies include unused variables, explicit `any`, floating and
+misused promises, unsafe assignment/member access/arguments/calls/returns,
+duplicate JSX properties, missing JSX keys, invalid JSX constructs, and
+consistent type-only imports. Non-null assertions are warnings.
+
+Prettier uses `.prettierrc.json` with two-space indentation, double quotes,
+semicolons, trailing commas, a 100-column print width, and LF line endings.
+`.prettierignore` excludes dependencies, build output, framework-generated
+output, coverage, distribution output, and `package-lock.json`.
+
+ESLint and Prettier remain independent. `eslint-plugin-prettier`,
+`prettier-plugin-tailwindcss`, and React Refresh lint plugins are not installed.
+
 ## 17. Asset and content organization
 
 ### `src/assets/`
@@ -376,11 +482,38 @@ Global themes, feature state, and persistent user preferences should be introduc
 
 ## 19. Testing and code quality
 
-TypeScript strict checking and framework route generation are the current automated checks. The `typecheck` and `build` scripts are the established baseline.
+TypeScript strict checking, framework route generation, ESLint, Prettier, and
+production builds are the current automated checks.
 
-ESLint, Prettier, unit tests, integration tests, and browser automation are planned for later adoption. None are currently configured.
+Available quality commands:
 
-Any future testing adoption should remain compatible with static pre-rendering and GitHub Pages.
+- `npm run typecheck`
+- `npm run lint`
+- `npm run lint:fix`
+- `npm run format`
+- `npm run format:check`
+- `npm run build`
+- `npm run check`
+
+The consolidated `npm run check` command stops on TypeScript, lint, formatting,
+or build failures. Lint warnings remain visible and lint errors fail the command.
+
+Planned testing and quality adoption, not currently installed:
+
+- Vitest and React Testing Library during Phases 5–6
+- Playwright and axe-core during Phases 7–8
+- Lighthouse and performance tooling during Phase 9
+- GitHub Actions quality automation during Phase 10
+
+Future testing adoption must remain compatible with static pre-rendering and
+GitHub Pages.
+
+Tooling compatibility note: ESLint 10.17.0 is incompatible with
+`eslint-plugin-react` 7.37.5 because that plugin declares an ESLint peer range
+ending in 9.x. ESLint 9.39.5 is therefore the compatible peer set used here.
+npm reports ESLint 9.39.5 as deprecated and no longer supported; this is a
+documented tooling limitation pending a compatible React plugin release or a
+later owner-approved tooling decision.
 
 ## 20. GitHub Pages deployment
 
@@ -402,6 +535,50 @@ Semantic theme variables follow system dark mode when no explicit `data-theme` a
 
 Do not introduce new dependencies on `dark:` utilities while this remains unresolved.
 
+### TD-002: ESLint version compatibility
+
+Status: Open, owner approved.
+
+Priority: Medium.
+
+Current implementation:
+
+- ESLint 9.39.5
+- @eslint/js 9.39.5
+- Existing compatible React linting dependencies
+
+Reason:
+
+The preferred ESLint 10 release is not declared compatible by the installed
+eslint-plugin-react version. The current ESLint 9 release was reported as
+deprecated and unsupported.
+
+Risk:
+
+- Lack of ongoing maintenance and fixes
+- Potential future security advisories
+- Compatibility problems with future dependency releases
+
+Temporary mitigation:
+
+- Preserve the currently verified dependency set
+- Maintain package-lock.json
+- Use reproducible installations
+- Review dependency advisories
+- Avoid forced peer-dependency resolution
+
+Resolution criteria:
+
+- Adopt a supported ESLint release
+- Establish a compatible React linting configuration
+- Preserve essential TypeScript, React, Hooks, and architecture rule coverage
+- Pass positive, negative, and regression verification
+
+Resolution deadline:
+
+Before Phase 10 quality automation, or earlier if security or compatibility
+issues arise.
+
 ### Other pending work
 
 - Actual font asset integration
@@ -421,4 +598,5 @@ Do not introduce new dependencies on `dark:` utilities while this remains unreso
 - Keep presentation out of data and content modules.
 - Prefer direct imports and meaningful public interfaces.
 - Avoid speculative abstractions, barrel exports, and cross-feature private imports.
-- Run `npm run typecheck` and `npm run build` after application changes.
+- Run `npm run check` after application changes. It is the authoritative
+  consolidated quality gate.
