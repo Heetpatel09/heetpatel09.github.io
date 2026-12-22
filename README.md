@@ -12,6 +12,7 @@ The project is an in-progress, static-first portfolio application built with Rea
 - Light, Dark, and System appearance preferences are shared across routes and persisted locally.
 - The shared navbar provides route-aware active states, a responsive accessible navigation drawer, and theme selection.
 - The homepage Hero uses typed site metadata and includes a keyboard-accessible Engineering Nexus; its six engineering disciplines support transient previews and persistent selections without route changes.
+- Homepage modules and dedicated routes share typed portfolio records for biography, journey milestones, skills, credentials, exploration notes and project case studies.
 - The shared workshop footer provides the owner-approved GitHub, LinkedIn, and email links from typed site metadata, a responsive directory, version indicator, and back-to-top action.
 - Dedicated routes use reusable, registry-backed breadcrumbs; project-detail labels come from the project registry.
 - Framer Motion powers the drawer transition; React Icons provides Lucide interface icons.

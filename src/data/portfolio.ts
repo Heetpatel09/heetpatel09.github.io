@@ -38,6 +38,11 @@ export const JOURNEY = [
     description: "Rapid prototype development during a one-day team hackathon.",
   },
   {
+    title: "Honorary Mention Award — TimeWise",
+    organization: "University Tech Expo",
+    description: "Recognition for the TimeWise project at the university Tech Expo.",
+  },
+  {
     title: "Current direction",
     organization: "Professional development",
     description: "Learning across Data Science and Engineering.",
@@ -77,7 +82,7 @@ export const SKILL_CATEGORIES = [
   },
 ] as const;
 
-export const CREDENTIALS = [
+const IBM_CREDENTIALS = [
   "Data Science 101",
   "Data Science Foundation Level 2",
   "Data Science Methodology",
@@ -87,8 +92,10 @@ export const CREDENTIALS = [
   "Big Data Foundations",
   "Hadoop 101",
   "Spark Fundamentals I",
-].map((title) => ({ title, issuer: "IBM", category: "Course completion" as const }))
-  .concat([
+].map((title) => ({ title, issuer: "IBM", category: "Course completion" as const }));
+
+export const CREDENTIALS = [
+  ...IBM_CREDENTIALS,
     { title: "HTML & CSS", issuer: "IT Specialist", category: "Certification" as const },
     { title: "JavaScript", issuer: "IT Specialist", category: "Certification" as const },
     { title: "Cloud Practitioner Essentials", issuer: "AWS", category: "Learning credential" as const },
@@ -108,7 +115,7 @@ export const CREDENTIALS = [
       issuer: "University talent test",
       category: "Achievement" as const,
     },
-  ]);
+  ] as const;
 
 export type CredentialCategory = (typeof CREDENTIALS)[number]["category"];
 

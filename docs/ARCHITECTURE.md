@@ -594,6 +594,16 @@ activation and Escape clearing, and an `aria-live` description region. Its
 visual connections are local SVG/CSS only; it makes no navigation or network
 request.
 
+## 17.6. Portfolio content records
+
+`src/data/portfolio.ts` centralizes confirmed biography, journey, skills,
+credentials and exploration records. `src/data/projects.ts` supplies the shared
+project-directory and case-study records. Homepage modules summarize these data
+sources while dedicated routes expand them; local filter state is intentionally
+kept in the directory routes and does not alter URLs. Records omit unavailable
+dates, verification links, repository links, demos and screenshots rather than
+inventing them.
+
 ## 18. State management
 
 ### Implemented
