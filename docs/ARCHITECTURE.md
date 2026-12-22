@@ -19,6 +19,8 @@ The following technologies are currently installed and configured:
 - TypeScript 6.0.3
 - Tailwind CSS 4.3.5
 - `@tailwindcss/vite` 4.3.5
+- Framer Motion 15.0.3
+- React Icons 5.7.0
 - npm with `package-lock.json`
 - ESLint 9.39.5
 - `@eslint/js` 9.39.5
@@ -29,25 +31,19 @@ The following technologies are currently installed and configured:
 - Prettier 3.10.3
 - `eslint-config-prettier` 10.2.0
 
-No Tailwind PostCSS configuration or standalone Vite SPA entry point is used. No animation, icon, CMS, database, authentication, or testing package is currently installed.
+No Tailwind PostCSS configuration or standalone Vite SPA entry point is used. Framer Motion is used for the mobile navigation drawer transition, and React Icons supplies Lucide interface icons. No CMS, database, authentication, or test-runner package is currently installed.
 
 ## 3. Planned additions
 
-The following technologies or features may be adopted later. They are not currently installed or implemented:
+The following technologies or features may be adopted later. They are not currently implemented:
 
-- Framer Motion
-- React Icons
 - Markdown content processing
-- React theme provider and theme switcher
-- Portfolio-specific UI components and feature implementations
 - GitHub Actions deployment automation
 
 This distinction is intentional. Approved architecture documents the future, while this file also identifies what is implemented now.
 
-Approved future stack additions are distinguished from planned tooling:
+Planned tooling is distinguished from application dependencies:
 
-- Framer Motion and React Icons are approved future application dependencies,
-  but are not currently dependencies or implementation requirements.
 - Vitest, React Testing Library, Playwright, axe-core, Lighthouse tooling, and
   GitHub Actions quality automation are planned tooling additions, not approved
   runtime application dependencies.
@@ -152,8 +148,29 @@ Portfolio/
 ├── public/
 │   └── 404.html
 ├── src/
+│   ├── assets/
+│   │   └── fonts/
+│   │       ├── dm-sans/
+│   │       └── jetbrains-mono/
+│   ├── components/
+│   │   ├── layout/
+│   │   │   ├── Container.tsx
+│   │   │   ├── DesktopNavigation.tsx
+│   │   │   ├── Footer.tsx
+│   │   │   ├── MobileNavigationDrawer.tsx
+│   │   │   ├── Navbar.tsx
+│   │   │   └── NavbarBrand.tsx
+│   │   └── shared/
+│   │       ├── ResumeAction.tsx
+│   │       └── ThemeSelector.tsx
+│   ├── contexts/
+│   │   └── ThemeContext.tsx
 │   ├── data/
-│   │   └── projects.ts
+│   │   ├── navigation.ts
+│   │   ├── projects.ts
+│   │   └── site.ts
+│   ├── hooks/
+│   │   └── useActiveSection.ts
 │   ├── routes/
 │   │   ├── about.tsx
 │   │   ├── credentials.tsx
@@ -167,6 +184,12 @@ Portfolio/
 │   ├── styles/
 │   │   ├── globals.css
 │   │   └── tokens.css
+│   ├── types/
+│   │   ├── navigation.ts
+│   │   ├── site.ts
+│   │   └── theme.ts
+│   ├── utils/
+│   │   └── theme.ts
 │   ├── root.tsx
 │   └── routes.ts
 ├── docs/
@@ -456,7 +479,20 @@ ESLint and Prettier remain independent. `eslint-plugin-prettier`,
 
 ### `src/assets/`
 
-Contains imported fonts, images, illustrations, project screenshots, and technical diagrams. Add meaningful domain-specific subdivisions when justified.
+Contains imported fonts, images, illustrations, project screenshots, and
+technical diagrams. DM Sans and JetBrains Mono are self-hosted as Latin and
+Latin Extended WOFF2 subsets. The files came from the official Google Fonts
+webfont distributions (DM Sans revision v17 and JetBrains Mono revision v24);
+their upstream source repositories are
+[DM Sans](https://github.com/google/fonts/tree/main/ofl/dmsans) and
+[JetBrains Mono](https://github.com/google/fonts/tree/main/ofl/jetbrainsmono).
+Each font's `OFL.txt` is preserved beside its files. The four WOFF2 subsets
+total 110,760 bytes: DM Sans is 36,932 bytes (Latin) and 18,228 bytes (Latin
+Extended), with variable weights 100–1000; JetBrains Mono is 40,404 bytes
+(Latin) and 15,196 bytes (Latin Extended), with variable weights 100–800.
+Only normal-style subsets are included; other scripts and italic text use
+fallback fonts. These font files retain their SIL Open Font License and are
+not covered by the repository's MIT software license.
 
 ### `public/`
 
@@ -474,11 +510,133 @@ Assets and content must respect licensing, attribution, privacy, and permissions
 
 Markdown processing infrastructure, real content, and asset downloads are not yet implemented.
 
+## 17.1. Theme, typography, and layout foundation
+
+The light and dark Blueprint Blue palettes are defined as semantic CSS
+variables in `src/styles/tokens.css`; component styles should use those tokens
+instead of embedding theme colors. The root `data-theme` attribute describes
+the resolved appearance, and CSS `color-scheme` follows it. When JavaScript
+does not set the attribute, CSS uses the operating-system preference. Tailwind
+CSS v4 `dark:` utilities follow the same explicit-theme-first behavior.
+
+The font roles are DM Sans for general interface and reading text, and
+JetBrains Mono for technical metadata and code. Typography tokens in
+`src/styles/tokens.css` provide Compact, Balanced, and Expressive scales:
+
+- Hero: 32px compact, fluid 32–48px balanced, fluid 40–64px expressive
+- Section heading: 24px compact, fluid 24–32px balanced, 40px expressive
+- Subheading: 18px compact, fluid 18–22px balanced, 26px expressive
+- Body: 14px compact, 16px balanced, 17px expressive
+- Metadata: 12px compact, 13px balanced, 14px expressive
+
+Balanced body text is the 16px (`1rem`) default with 1.6 line height. Headings
+and reading content should retain semantic HTML hierarchy. The reusable
+`Container` applies fluid full-width layout with no global maximum width.
+Responsive horizontal gutters are 16px by default, 24px from 40rem, 32px from
+64rem, 48px from 80rem, and 64px from 120rem. Long-form reading can use the
+separate 72ch `reading-width` utility. Spacing follows the 4px base scale
+(4, 8, 12, 16, 24, 32, 48, 64, and 96px); surface and control radii use
+separate small, medium, large, sharp, and full tokens.
+
+## 17.2. Shared navbar and navigation
+
+`src/components/layout/Navbar.tsx` is rendered once by `src/root.tsx` inside
+the existing `ThemeProvider`; route modules do not render their own navbar.
+The responsive three-zone desktop layout changes to a compact navbar below
+72rem (1152px). Both layouts use the shared `Container`, preserving the
+16/24/32/48/64px responsive gutter scale. Desktop navbar rows are 76px at the
+top and 60px after scrolling; compact rows remain 64px.
+
+`src/data/navigation.ts` is the typed source of truth for the seven primary
+links. Every link targets its homepage section (`/#home` through `/#explore`)
+from any route. The separate Contact action targets `/#contact`. The navbar
+also marks dedicated routes active, including individual project routes.
+Homepage scrollspy selects sections from viewport position without changing
+the URL during manual scrolling; Contact becomes active at the page bottom.
+Anchor scroll margins reserve room below the sticky header.
+
+The compact layout keeps branding and the shared theme selector visible and
+opens a right-side native modal dialog for navigation actions. The dialog
+contains the same primary links and Contact action, plus the unavailable
+Resume control. Its body scroll lock restores the previous scroll position
+when the drawer closes. Framer Motion provides the restrained panel transition,
+which honors reduced-motion preferences. The theme selector reuses the
+existing theme context; it does not persist separate state. The Resume control
+is intentionally non-navigating until an owner-approved PDF is published.
+
+## 17.3. Public contact metadata
+
+`src/data/site.ts` defines typed public contact destinations for GitHub,
+LinkedIn, and professional email, along with the current workshop version
+indicator. The shared `Footer` reads these values and renders external profiles
+in new tabs with `noopener noreferrer`; the email link uses `mailto:`. It also
+derives its directory from the existing primary-navigation records. Future
+Collaboration and Contact content should reuse `SITE_METADATA.contact` rather
+than duplicating destination strings.
+
+## 17.4. Footer and breadcrumbs
+
+The shared footer uses the Controlled Fluid `Container`, semantic regions, and
+the established Blueprint Blue tokens. Its back-to-top control performs an
+in-place scroll and moves focus to the existing main-content target without
+changing the route. `Breadcrumbs` is shared by known dedicated routes only;
+project-detail labels are resolved through the existing project registry, so
+unknown routes do not receive fabricated paths.
+
+## 17.5. Homepage Hero and Engineering Nexus
+
+`SITE_METADATA.hero` holds the homepage copy, anchor actions, supporting
+metadata, and ordered Engineering Nexus nodes. The Hero keeps its `home`
+section anchor while using the shared Controlled Fluid container and semantic
+tokens for its responsive layout. `EngineeringNexus` is an isolated interactive
+component: buttons support hover/focus previews, click/tap selection, repeated
+activation and Escape clearing, and an `aria-live` description region. Its
+visual connections are local SVG/CSS only; it makes no navigation or network
+request.
+
+## 17.6. Portfolio content records
+
+`src/data/portfolio.ts` centralizes confirmed biography, journey, skills,
+credentials and exploration records. `src/data/projects.ts` supplies the shared
+project-directory and case-study records. Homepage modules summarize these data
+sources while dedicated routes expand them; local filter state is intentionally
+kept in the directory routes and does not alter URLs. Records omit unavailable
+dates, verification links, repository links, demos and screenshots rather than
+inventing them.
+
 ## 18. State management
 
-The current foundation uses contextual React mechanisms and framework route state where appropriate. No external state-management library is installed.
+### Implemented
 
-Global themes, feature state, and persistent user preferences should be introduced only when a real shared-state requirement exists. Feature-specific state should remain within its feature.
+- Native React state (`useState`) owns local, transient interactions.
+- `ThemeProvider` in `src/contexts/ThemeContext.tsx` shares the theme preference
+  across the application. Its public `useTheme` hook exposes the preference,
+  resolved appearance, and setter; using the hook outside the provider throws.
+- The preference is one of `light`, `dark`, or `system`. The resolved theme is
+  derived separately as `light` or `dark`, so the operating-system appearance
+  does not overwrite the user's System preference.
+- `localStorage` key `the-open-workshop:theme` persists only a validated
+  preference. Storage failures are reported and do not prevent current-session
+  switching.
+- `matchMedia("(prefers-color-scheme: dark)")` synchronizes System mode with
+  operating-system changes. The browser `storage` event synchronizes
+  preferences across tabs.
+- The document root's `data-theme` attribute represents the resolved theme.
+  An early, deterministic document-head script reads the preference and system
+  appearance before hydration where possible. Its output is independent of
+  rendered route markup; only the intentionally pre-hydrated root attribute
+  uses `suppressHydrationWarning`. Static pre-rendering remains enabled. CSS
+  tokens and the Tailwind `dark:` variant also provide a no-attribute system
+  fallback when JavaScript is unavailable.
+- React Router owns route and navigation state. Shareable filters should use
+  URL search parameters rather than hidden persistent client state.
+
+### Future guidance
+
+- Keep feature-specific state local to its owning feature.
+- Use `useReducer` when a local interaction has sufficiently complex,
+  coordinated transitions; do not introduce it preemptively.
+- No external state-management library is installed or initially planned.
 
 ## 19. Testing and code quality
 
@@ -531,9 +689,23 @@ The static production output is `build/client`. GitHub Pages routing behavior, d
 
 ### TD-001: Tailwind dark variant synchronization
 
-Semantic theme variables follow system dark mode when no explicit `data-theme` attribute exists. The custom Tailwind `dark:` variant does not follow that system preference. Resolution is deferred to Phase 5.
+Status: Resolved during Task 007 and verified in the browser.
 
-Do not introduce new dependencies on `dark:` utilities while this remains unresolved.
+The Tailwind CSS v4 `dark:` custom variant follows an explicit
+`data-theme="dark"` attribute and falls back to system dark mode only when the
+root has no `data-theme` attribute. Explicit light mode therefore overrides a
+dark system preference, and explicit dark mode overrides a light system
+preference. This matches the semantic token behavior.
+
+### DOC-002: State-management documentation refinement
+
+Status: Resolved during Task 007.
+
+The implemented context, preference and resolved-theme distinction,
+localStorage persistence, system synchronization, cross-tab behavior,
+pre-rendering and hydration strategy are documented above. Router state,
+URL-based shareable state, and conditional future `useReducer` adoption are
+distinguished as framework behavior or future guidance.
 
 ### TD-002: ESLint version compatibility
 
@@ -581,9 +753,6 @@ issues arise.
 
 ### Other pending work
 
-- Actual font asset integration
-- Theme provider and theme switcher
-- Sticky navigation offsets and scrollspy
 - Dynamic project metadata
 - Comprehensive keyboard and reduced-motion testing
 - Repository naming and remote reconciliation in Phase 4.9

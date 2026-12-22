@@ -2,13 +2,21 @@
 
 Personal engineering portfolio for Heet Patel.
 
-The project is an in-progress, static-first portfolio application built with React, TypeScript, Vite, React Router Framework Mode, and Tailwind CSS. The current implementation includes a temporary verification homepage, semantic theme tokens, a route hierarchy, build-time pre-rendering, and static 404 output.
+The project is an in-progress, static-first portfolio application built with React, TypeScript, Vite, React Router Framework Mode, and Tailwind CSS. The current implementation includes a shared responsive navbar and footer, section-first homepage navigation, an interactive Engineering Nexus hero, a persistent Light/Dark/System theme, self-hosted typography, build-time pre-rendering, and static 404 output. Remaining homepage sections are placeholder content; the Resume action is unavailable until an approved PDF is supplied.
 
 ## Current status
 
 - Runtime SSR is disabled.
 - Navigation is browser-history-based.
 - Known routes are pre-rendered at build time.
+- Light, Dark, and System appearance preferences are shared across routes and persisted locally.
+- The shared navbar provides route-aware active states, a responsive accessible navigation drawer, and theme selection.
+- The homepage Hero uses typed site metadata and includes a keyboard-accessible Engineering Nexus; its six engineering disciplines support transient previews and persistent selections without route changes.
+- Homepage modules and dedicated routes share typed portfolio records for biography, journey milestones, skills, credentials, exploration notes and project case studies.
+- The shared workshop footer provides the owner-approved GitHub, LinkedIn, and email links from typed site metadata, a responsive directory, version indicator, and back-to-top action.
+- Dedicated routes use reusable, registry-backed breadcrumbs; project-detail labels come from the project registry.
+- Framer Motion powers the drawer transition; React Icons provides Lucide interface icons.
+- DM Sans and JetBrains Mono are bundled locally with their upstream font licenses.
 - The application has no runtime application backend.
 - GitHub Pages is the intended deployment platform.
 - GitHub Pages deployment and deployed routing verification have not been completed.
@@ -21,6 +29,8 @@ The project is an in-progress, static-first portfolio application built with Rea
 - Vite 8.4.5
 - TypeScript 6.0.3
 - Tailwind CSS 4.3.5
+- Framer Motion 15.0.3
+- React Icons 5.7.0
 - npm 11.21.3
 - ESLint 9.39.5
 - typescript-eslint 8.77.0

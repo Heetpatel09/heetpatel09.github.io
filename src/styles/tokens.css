@@ -16,6 +16,29 @@
   --font-sans: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
+  --page-gutter: 16px;
+  --reading-width: 72ch;
+  --navbar-height-expanded: 76px;
+  --navbar-height-scrolled: 60px;
+  --navbar-height-mobile: 64px;
+  --navbar-anchor-offset: calc(var(--navbar-height-expanded) + var(--space-4));
+
+  --type-hero-compact: 2rem;
+  --type-hero-balanced: clamp(2rem, calc(1.333rem + 1.667vw), 3rem);
+  --type-hero-expressive: clamp(2.5rem, calc(1.5rem + 2.5vw), 4rem);
+  --type-section-compact: 1.5rem;
+  --type-section-balanced: clamp(1.5rem, calc(1rem + 1.111vw), 2rem);
+  --type-section-expressive: 2.5rem;
+  --type-subheading-compact: 1.125rem;
+  --type-subheading-balanced: clamp(1.125rem, calc(0.9375rem + 0.486vw), 1.375rem);
+  --type-subheading-expressive: 1.625rem;
+  --type-body-compact: 0.875rem;
+  --type-body-balanced: 1rem;
+  --type-body-expressive: 1.0625rem;
+  --type-metadata-compact: 0.75rem;
+  --type-metadata-balanced: 0.8125rem;
+  --type-metadata-expressive: 0.875rem;
+
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -41,12 +64,6 @@
   --radius-full: 9999px;
 }
 
-/*
-  Future theme integration:
-  - Set data-theme="light" or data-theme="dark" on <html>.
-  - Remove data-theme to restore automatic prefers-color-scheme behaviour.
-  - A later React theme provider can manage that attribute and optional persistence.
-*/
 :root[data-theme="dark"] {
   color-scheme: dark;
 
@@ -76,6 +93,41 @@
     --flat-surface: var(--surface);
     --outlined-surface: var(--surface);
     --elevation-subtle: 0 1px 2px rgb(0 0 0 / 24%), 0 4px 12px rgb(0 0 0 / 18%);
+  }
+}
+
+@media (min-width: 40rem) {
+  :root,
+  :root[data-theme] {
+    --page-gutter: 24px;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root,
+  :root[data-theme] {
+    --page-gutter: 32px;
+  }
+}
+
+@media (min-width: 80rem) {
+  :root,
+  :root[data-theme] {
+    --page-gutter: 48px;
+  }
+}
+
+@media (min-width: 120rem) {
+  :root,
+  :root[data-theme] {
+    --page-gutter: 64px;
+  }
+}
+
+@media (max-width: 71.999rem) {
+  :root,
+  :root[data-theme] {
+    --navbar-anchor-offset: calc(var(--navbar-height-mobile) + var(--space-4));
   }
 }
 
