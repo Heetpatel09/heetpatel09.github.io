@@ -684,6 +684,10 @@ distinct. GitHub Pages deployment remains deferred to Phase 11.
 
 ## 23. Hybrid licensing and contributions
 
+See [LICENSE](../LICENSE) for the MIT grant and
+[CONTENT_LICENSE.md](../CONTENT_LICENSE.md) for its scope and ownership
+boundaries.
+
 The root `LICENSE` grants the MIT License only for original portfolio software
 code that Heet Patel has authority to license. Covered code may include original
 components, reusable logic, hooks, utilities, layout implementation, styling

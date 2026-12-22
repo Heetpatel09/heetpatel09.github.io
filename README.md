@@ -115,6 +115,14 @@ significant bug fixes use short-lived branches. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for branch naming, commit, security,
 dependency, and release policies.
 
+## Licensing
+
+The MIT License applies only to original software code the owner has authority
+to license. Original personal content and branding remain reserved, and
+third-party or collaborative material retains its applicable terms. See
+[LICENSE](LICENSE) and [CONTENT_LICENSE.md](CONTENT_LICENSE.md) for the scope
+and ownership policy.
+
 ## Architecture
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the implemented architecture, approved target structure, dependency boundaries, naming conventions, import strategy, asset organization, and deferred technical debt.
