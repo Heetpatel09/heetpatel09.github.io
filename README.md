@@ -1,0 +1,88 @@
+# The Open Workshop
+
+Personal engineering portfolio for Heet Patel.
+
+The project is an in-progress, static-first portfolio application built with React, TypeScript, Vite, React Router Framework Mode, and Tailwind CSS. The current implementation includes a temporary verification homepage, semantic theme tokens, a route hierarchy, build-time pre-rendering, and static 404 output.
+
+## Current status
+
+- Runtime SSR is disabled.
+- Navigation is browser-history-based.
+- Known routes are pre-rendered at build time.
+- The application has no runtime application backend.
+- GitHub Pages is the intended deployment platform.
+- GitHub Pages deployment and deployed routing verification have not been completed.
+
+## Technology stack
+
+- React 19.3.1
+- React DOM 19.3.1
+- React Router Framework Mode 8.5.5
+- Vite 8.4.5
+- TypeScript 6.0.3
+- Tailwind CSS 4.3.5
+- npm 11.21.3
+
+## Prerequisites
+
+Verified local environment:
+
+- Node.js 26.14.0
+- npm 11.21.3
+
+Node.js compatibility for React Router and Vite may require a supported current release. This README does not define a broader unsupported minimum-version guarantee.
+
+## Installation
+
+```sh
+npm install
+```
+
+## Available npm commands
+
+```sh
+npm run dev
+npm run typecheck
+npm run build
+npm run preview
+```
+
+### Development
+
+```sh
+npm run dev
+```
+
+This starts React Router in development mode.
+
+### Type checking
+
+```sh
+npm run typecheck
+```
+
+This generates framework route types and runs the TypeScript compiler.
+
+### Production build
+
+```sh
+npm run build
+```
+
+The static production output is written to `build/client`.
+
+### Static preview
+
+```sh
+npm run preview
+```
+
+This previews the generated static production output. It does not run a runtime application backend.
+
+## Architecture
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the implemented architecture, approved target structure, dependency boundaries, naming conventions, import strategy, asset organization, and deferred technical debt.
+
+## Deployment target
+
+The approved root-domain deployment target is the personal GitHub Pages site for `heetpatel09.github.io`. This repository is not currently deployed, and no GitHub Actions workflow is configured.
