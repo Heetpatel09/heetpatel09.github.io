@@ -2,7 +2,7 @@
 
 Personal engineering portfolio for Heet Patel.
 
-The project is an in-progress, static-first portfolio application built with React, TypeScript, Vite, React Router Framework Mode, and Tailwind CSS. The current implementation includes a temporary verification homepage, a persistent Light/Dark/System theme, self-hosted typography, a route hierarchy, build-time pre-rendering, and static 404 output.
+The project is an in-progress, static-first portfolio application built with React, TypeScript, Vite, React Router Framework Mode, and Tailwind CSS. The current implementation includes a shared responsive navbar, section-first homepage navigation, a persistent Light/Dark/System theme, self-hosted typography, build-time pre-rendering, and static 404 output. Homepage content remains placeholder content; the Resume action is unavailable until an approved PDF is supplied.
 
 ## Current status
 
@@ -10,6 +10,8 @@ The project is an in-progress, static-first portfolio application built with Rea
 - Navigation is browser-history-based.
 - Known routes are pre-rendered at build time.
 - Light, Dark, and System appearance preferences are shared across routes and persisted locally.
+- The shared navbar provides route-aware active states, a responsive accessible navigation drawer, and theme selection.
+- Framer Motion powers the drawer transition; React Icons provides Lucide interface icons.
 - DM Sans and JetBrains Mono are bundled locally with their upstream font licenses.
 - The application has no runtime application backend.
 - GitHub Pages is the intended deployment platform.
@@ -23,6 +25,8 @@ The project is an in-progress, static-first portfolio application built with Rea
 - Vite 8.4.5
 - TypeScript 6.0.3
 - Tailwind CSS 4.3.5
+- Framer Motion 15.0.3
+- React Icons 5.7.0
 - npm 11.21.3
 - ESLint 9.39.5
 - typescript-eslint 8.77.0

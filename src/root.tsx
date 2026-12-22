@@ -7,6 +7,7 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
+import { Navbar } from "@/components/layout/Navbar";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import "@/styles/globals.css";
 import { themeInitializationScript } from "@/utils/theme";
@@ -23,7 +24,15 @@ export function Layout({ children }: { children: ReactNode }) {
         <Links />
       </head>
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <a className="skip-link" href="#main-content">
+            Skip to main content
+          </a>
+          <Navbar />
+          <div id="main-content" tabIndex={-1}>
+            {children}
+          </div>
+        </ThemeProvider>
         <ScrollRestoration />
         <Scripts />
       </body>

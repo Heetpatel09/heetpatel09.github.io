@@ -19,6 +19,8 @@ The following technologies are currently installed and configured:
 - TypeScript 6.0.3
 - Tailwind CSS 4.3.5
 - `@tailwindcss/vite` 4.3.5
+- Framer Motion 15.0.3
+- React Icons 5.7.0
 - npm with `package-lock.json`
 - ESLint 9.39.5
 - `@eslint/js` 9.39.5
@@ -29,24 +31,19 @@ The following technologies are currently installed and configured:
 - Prettier 3.10.3
 - `eslint-config-prettier` 10.2.0
 
-No Tailwind PostCSS configuration or standalone Vite SPA entry point is used. No animation, icon, CMS, database, authentication, or testing package is currently installed.
+No Tailwind PostCSS configuration or standalone Vite SPA entry point is used. Framer Motion is used for the mobile navigation drawer transition, and React Icons supplies Lucide interface icons. No CMS, database, authentication, or test-runner package is currently installed.
 
 ## 3. Planned additions
 
-The following technologies or features may be adopted later. They are not currently installed or implemented:
+The following technologies or features may be adopted later. They are not currently implemented:
 
-- Framer Motion
-- React Icons
 - Markdown content processing
-- Portfolio-specific UI components and feature implementations
 - GitHub Actions deployment automation
 
 This distinction is intentional. Approved architecture documents the future, while this file also identifies what is implemented now.
 
-Approved future stack additions are distinguished from planned tooling:
+Planned tooling is distinguished from application dependencies:
 
-- Framer Motion and React Icons are approved future application dependencies,
-  but are not currently dependencies or implementation requirements.
 - Vitest, React Testing Library, Playwright, axe-core, Lighthouse tooling, and
   GitHub Actions quality automation are planned tooling additions, not approved
   runtime application dependencies.
@@ -156,12 +153,22 @@ Portfolio/
 │   │       ├── dm-sans/
 │   │       └── jetbrains-mono/
 │   ├── components/
-│   │   └── layout/
-│   │       └── Container.tsx
+│   │   ├── layout/
+│   │   │   ├── Container.tsx
+│   │   │   ├── DesktopNavigation.tsx
+│   │   │   ├── MobileNavigationDrawer.tsx
+│   │   │   ├── Navbar.tsx
+│   │   │   └── NavbarBrand.tsx
+│   │   └── shared/
+│   │       ├── ResumeAction.tsx
+│   │       └── ThemeSelector.tsx
 │   ├── contexts/
 │   │   └── ThemeContext.tsx
 │   ├── data/
+│   │   ├── navigation.ts
 │   │   └── projects.ts
+│   ├── hooks/
+│   │   └── useActiveSection.ts
 │   ├── routes/
 │   │   ├── about.tsx
 │   │   ├── credentials.tsx
@@ -176,6 +183,7 @@ Portfolio/
 │   │   ├── globals.css
 │   │   └── tokens.css
 │   ├── types/
+│   │   ├── navigation.ts
 │   │   └── theme.ts
 │   ├── utils/
 │   │   └── theme.ts
@@ -527,6 +535,32 @@ separate 72ch `reading-width` utility. Spacing follows the 4px base scale
 (4, 8, 12, 16, 24, 32, 48, 64, and 96px); surface and control radii use
 separate small, medium, large, sharp, and full tokens.
 
+## 17.2. Shared navbar and navigation
+
+`src/components/layout/Navbar.tsx` is rendered once by `src/root.tsx` inside
+the existing `ThemeProvider`; route modules do not render their own navbar.
+The responsive three-zone desktop layout changes to a compact navbar below
+72rem (1152px). Both layouts use the shared `Container`, preserving the
+16/24/32/48/64px responsive gutter scale. Desktop navbar rows are 76px at the
+top and 60px after scrolling; compact rows remain 64px.
+
+`src/data/navigation.ts` is the typed source of truth for the seven primary
+links. Every link targets its homepage section (`/#home` through `/#explore`)
+from any route. The separate Contact action targets `/#contact`. The navbar
+also marks dedicated routes active, including individual project routes.
+Homepage scrollspy selects sections from viewport position without changing
+the URL during manual scrolling; Contact becomes active at the page bottom.
+Anchor scroll margins reserve room below the sticky header.
+
+The compact layout keeps branding and the shared theme selector visible and
+opens a right-side native modal dialog for navigation actions. The dialog
+contains the same primary links and Contact action, plus the unavailable
+Resume control. Its body scroll lock restores the previous scroll position
+when the drawer closes. Framer Motion provides the restrained panel transition,
+which honors reduced-motion preferences. The theme selector reuses the
+existing theme context; it does not persist separate state. The Resume control
+is intentionally non-navigating until an owner-approved PDF is published.
+
 ## 18. State management
 
 ### Implemented
@@ -676,7 +710,6 @@ issues arise.
 
 ### Other pending work
 
-- Sticky navigation offsets and scrollspy
 - Dynamic project metadata
 - Comprehensive keyboard and reduced-motion testing
 - Repository naming and remote reconciliation in Phase 4.9
